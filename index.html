@@ -1,0 +1,499 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101b2b">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="MARVÉA">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+
+  <title>MARVÉA</title>
+
+  <link rel="stylesheet" href="style.css">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="./marvea-apple-touch-icon.png">
+</head>
+
+<body>
+
+<!-- SECURITY SCREEN -->
+<div id="pinScreen" class="pin-screen">
+  <div class="security-card">
+
+    <div class="security-brand">MARV<span>É</span>A</div>
+
+    <p class="security-eyebrow">YOUR PRIVATE LITTLE WORLD</p>
+
+    <h2 id="securityTitle">Welcome back.</h2>
+
+    <p id="securityMessage">
+      Enter your PIN to continue.
+    </p>
+
+    <!-- PIN PANEL -->
+    <div id="pinPanel">
+
+      <div id="pinDots" class="pin-dots">
+        <span></span>
+        <span></span>
+        <span></span>
+        <span></span>
+      </div>
+
+      <!-- PIN KEYPAD -->
+      <div class="pin-keypad">
+        <button type="button" data-digit="1">1</button>
+        <button type="button" data-digit="2">2</button>
+        <button type="button" data-digit="3">3</button>
+
+        <button type="button" data-digit="4">4</button>
+        <button type="button" data-digit="5">5</button>
+        <button type="button" data-digit="6">6</button>
+
+        <button type="button" data-digit="7">7</button>
+        <button type="button" data-digit="8">8</button>
+        <button type="button" data-digit="9">9</button>
+
+        <button type="button" data-action="clear">C</button>
+        <button type="button" data-digit="0">0</button>
+        <button type="button" data-action="delete">⌫</button>
+      </div>
+
+      <!-- FORGOT PIN -->
+<button
+  type="button"
+  id="forgotPinBtn"
+  class="forgot-pin-btn"
+  onclick="forgotPin()"
+>
+  Forgot PIN?
+</button>
+
+    </div>
+
+    <!-- PASSPHRASE PANEL -->
+    <div id="passphrasePanel" hidden>
+      <input
+        id="passphraseInput"
+        type="password"
+        autocomplete="off"
+        placeholder="Enter your vault passphrase"
+      >
+
+      <button
+        type="button"
+        id="passphraseSubmit"
+        class="security-submit"
+      >
+        CONTINUE
+      </button>
+    </div>
+
+    <!-- SECURITY ERROR -->
+    <p id="securityError" class="security-error"></p>
+
+  </div>
+</div>
+
+
+
+<!-- MAIN APP -->
+<div class="app">
+
+  <!-- HEADER -->
+  <header class="header">
+    <div>
+      <div class="logo">MARV<span>É</span>A</div>
+      <p class="tagline">A WORLD MADE QUIETLY FOR YOU</p>
+    </div>
+
+    <button
+      onclick="showPage('profile')"
+      class="profile-btn"
+      aria-label="Settings"
+    >✧</button>
+  </header>
+
+
+  <main>
+
+    <!-- HOME -->
+    <section id="home" class="page active">
+
+      <p class="eyebrow">YOUR PRIVATE LITTLE WORLD</p>
+
+      <h1>Welcome home.</h1>
+
+      <p class="subtitle">
+        A place for moments, thoughts, and everything worth keeping.
+      </p>
+
+      <div class="hero">
+        <p class="eyebrow">A LITTLE REMINDER</p>
+
+        <h2>A world made quietly for you.</h2>
+
+        <p>Some things are too precious to leave scattered.</p>
+
+        <button onclick="openModal('keepsake')">
+          SAVE A MEMORY ↗
+        </button>
+      </div>
+
+      <h2 class="section-title">Your little collection</h2>
+
+      <div class="quick-grid">
+
+        <button onclick="openModal('photo')">
+          <span>▧</span>PHOTO
+        </button>
+
+        <button onclick="openModal('journal')">
+          <span>✎</span>JOURNAL
+        </button>
+
+        <button onclick="openModal('date')">
+          <span>♡</span>IMPORTANT DATE
+        </button>
+
+      </div>
+
+      <h2 class="section-title">Recently saved</h2>
+
+      <div id="homeRecent"></div>
+
+    </section>
+
+
+    <!-- GALLERY -->
+    <section id="gallery" class="page">
+
+      <p class="eyebrow">MOMENTS IN TIME</p>
+
+      <h1>Gallery</h1>
+
+      <p class="subtitle">
+        Little snapshots worth remembering.
+      </p>
+
+      <button class="add-btn" onclick="openModal('photo')">
+        ＋ ADD PHOTO
+      </button>
+
+      <div id="galleryGrid" class="cards"></div>
+
+    </section>
+
+
+    <!-- JOURNAL -->
+    <section id="journal" class="page">
+
+      <p class="eyebrow">WORDS THAT STAY</p>
+
+      <h1>Journal</h1>
+
+      <p class="subtitle">
+        Thoughts, letters, and words to keep.
+      </p>
+
+      <button class="add-btn" onclick="openModal('journal')">
+        ＋ WRITE
+      </button>
+
+      <div id="journalList"></div>
+
+    </section>
+
+
+    <!-- KEEPSAKES -->
+    <section id="keepsakes" class="page">
+
+      <p class="eyebrow">COLLECTED WITH CARE</p>
+
+      <h1>Keepsakes</h1>
+
+      <p class="subtitle">
+        The little things that mean a lot.
+      </p>
+
+      <button class="add-btn" onclick="openModal('keepsake')">
+        ＋ ADD MEMORY
+      </button>
+
+      <div id="keepsakeList"></div>
+
+    </section>
+
+
+    <!-- IMPORTANT DATES -->
+    <section id="dates" class="page">
+
+      <p class="eyebrow">MARK THE MOMENTS</p>
+
+      <h1>Important dates</h1>
+
+      <p class="subtitle">
+        Days worth remembering.
+      </p>
+
+      <button class="add-btn" onclick="openModal('date')">
+        ＋ ADD DATE
+      </button>
+
+      <div id="dateList"></div>
+
+    </section>
+
+
+    <!-- PROFILE / SETTINGS -->
+    <section id="profile" class="page">
+
+      <p class="eyebrow">YOUR PRIVATE SPACE</p>
+
+      <h1>Settings</h1>
+
+      <div class="profile-box">
+
+        <div class="profile-symbol">✧</div>
+
+        <h2>MARVÉA</h2>
+
+        <p>A world made quietly for you.</p>
+
+      </div>
+
+      <button class="setting-btn" onclick="exportData()">
+        Export memories ↗
+      </button>
+
+      <button
+        class="setting-btn"
+        onclick="document.getElementById('backupFile').click()"
+      >
+        Import backup ↗
+      </button>
+
+      <input
+        type="file"
+        id="backupFile"
+        accept=".json"
+        hidden
+        onchange="importData(event)"
+      >
+
+      <button class="setting-btn danger" onclick="resetApp()">
+        Reset app data
+      </button>
+
+    </section>
+
+  </main>
+
+
+  <!-- BOTTOM NAVIGATION -->
+  <nav class="bottom-nav">
+
+    <button
+      class="nav-btn active"
+      data-page="home"
+      onclick="showPage('home')"
+    >
+      <span>⌂</span>HOME
+    </button>
+
+    <button
+      class="nav-btn"
+      data-page="gallery"
+      onclick="showPage('gallery')"
+    >
+      <span>▧</span>GALLERY
+    </button>
+
+    <button
+      class="nav-btn"
+      data-page="journal"
+      onclick="showPage('journal')"
+    >
+      <span>✎</span>JOURNAL
+    </button>
+
+    <button
+      class="nav-btn"
+      data-page="keepsakes"
+      onclick="showPage('keepsakes')"
+    >
+      <span>♡</span>KEEPSAKES
+    </button>
+
+    <button
+      class="nav-btn"
+      data-page="dates"
+      onclick="showPage('dates')"
+    >
+      <span>▦</span>DATES
+    </button>
+
+  </nav>
+
+
+  <!-- FLOATING ADD BUTTON -->
+  <button
+    class="fab"
+    onclick="toggleFab()"
+    aria-label="Add memory"
+  >＋</button>
+
+
+  <!-- FLOATING MENU -->
+  <div id="fabMenu" class="fab-menu">
+
+    <button onclick="openModal('photo')">
+      ▧ Add photo
+    </button>
+
+    <button onclick="openModal('journal')">
+      ✎ Write journal
+    </button>
+
+    <button onclick="openModal('keepsake')">
+      ♡ Save keepsake
+    </button>
+
+    <button onclick="openModal('date')">
+      ▦ Add date
+    </button>
+
+  </div>
+
+</div>
+
+
+<!-- ADD / EDIT MODAL -->
+<div
+  id="modalOverlay"
+  class="modal-overlay"
+  onclick="overlayClose(event)"
+>
+
+  <div class="modal">
+
+    <div class="modal-head">
+
+      <h2 id="modalTitle">Add memory</h2>
+
+      <button
+        class="close-btn"
+        onclick="closeModal()"
+        aria-label="Close"
+      >×</button>
+
+    </div>
+
+    <form id="entryForm" onsubmit="saveEntry(event)">
+
+      <div id="modalFields"></div>
+
+      <button class="primary-btn" type="submit">
+        SAVE TO MARVÉA
+      </button>
+
+      <button
+        class="secondary-btn"
+        type="button"
+        onclick="closeModal()"
+      >
+        CANCEL
+      </button>
+
+    </form>
+
+  </div>
+
+</div>
+
+
+<!-- DELETE CONFIRMATION MODAL -->
+<div
+  id="deleteConfirmOverlay"
+  class="delete-confirm-overlay"
+>
+
+  <div class="delete-confirm-card">
+
+    <div class="delete-confirm-icon">✧</div>
+
+    <p class="delete-confirm-label">
+      MARVÉA COLLECTION
+    </p>
+
+    <h2>Delete this memory?</h2>
+
+    <p class="delete-confirm-message">
+      This memory will be permanently removed from your collection.
+    </p>
+
+    <div class="delete-confirm-actions">
+
+      <button
+        type="button"
+        class="delete-cancel-btn"
+        onclick="closeDeleteConfirm()"
+      >
+        CANCEL
+      </button>
+
+      <button
+        type="button"
+        class="delete-confirm-btn"
+        onclick="confirmDeleteEntry()"
+      >
+        DELETE
+      </button>
+
+    </div>
+
+  </div>
+
+</div>
+
+
+<!-- PHOTO VIEWER -->
+<div id="imageViewer" onclick="closeViewer()">
+
+  <button
+    class="viewer-close"
+    onclick="closeViewer()"
+    aria-label="Close image"
+  >×</button>
+
+  <img
+    id="viewerImage"
+    src=""
+    alt="Photo"
+  >
+
+</div>
+
+
+<!-- TOAST -->
+<div id="toast" class="toast"></div>
+
+
+<!-- APP SCRIPTS -->
+<script src="encryption.js"></script>
+<script src="script.js"></script>
+<script src="pin.js?v=2"></script>
+
+<!-- SERVICE WORKER -->
+<script>
+if ("serviceWorker" in navigator) {
+  window.addEventListener("load", () => {
+    navigator.serviceWorker.register("./sw.js");
+  });
+}
+</script>
+
+</body>
+</html>
