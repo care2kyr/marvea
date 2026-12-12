@@ -512,6 +512,8 @@ function renderAll() {
   renderJournal();
   renderKeepsakes();
   renderDates();
+  renderBouquet();
+  renderBouquetArchive();
 }
 
 
@@ -757,8 +759,15 @@ async function exportData() {
       backupPassword
     );
 
+    const appBackup = {
+      data: data,
+      bouquet: localStorage.getItem("marvea_bouquet_v2"),
+      archive: localStorage.getItem("marvea_bouquet_archive_v1"),
+      colors: localStorage.getItem("marvea_bouquet_colors_v1")
+    };
+
     const payload = await MARVEA_ENCRYPTION.encrypt(
-      data,
+      appBackup,
       result.key
     );
 
@@ -790,8 +799,6 @@ async function exportData() {
     toast("Backup export failed.");
   }
 }
-
-
 
 
 /* =================================
@@ -841,18 +848,64 @@ async function importData(event) {
       importedKey
     );
 
-    if (!isValidData(imported)) {
+    if (
+      !imported ||
+      !isValidData(imported.data) ||
+      typeof imported.bouquet !== "string" &&
+      imported.bouquet !== null ||
+      typeof imported.archive !== "string" &&
+      imported.archive !== null ||
+      typeof imported.colors !== "string" &&
+      imported.colors !== null
+    ) {
       throw new Error("Invalid backup contents.");
     }
 
     const oldData = data;
-    data = imported;
+
+    const oldBouquet = localStorage.getItem("marvea_bouquet_v2");
+    const oldArchive = localStorage.getItem("marvea_bouquet_archive_v1");
+    const oldColors = localStorage.getItem("marvea_bouquet_colors_v1");
+
+    data = imported.data;
 
     const success = await saveData();
 
     if (!success) {
       data = oldData;
       throw new Error("Unable to save restored data.");
+    }
+
+    try {
+      const restoreKey = (key, value) => {
+        if (value === null) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, value);
+        }
+      };
+
+      restoreKey("marvea_bouquet_v2", imported.bouquet);
+      restoreKey("marvea_bouquet_archive_v1", imported.archive);
+      restoreKey("marvea_bouquet_colors_v1", imported.colors);
+
+    } catch (error) {
+      data = oldData;
+      await saveData();
+
+      const restoreOld = (key, value) => {
+        if (value === null) {
+          localStorage.removeItem(key);
+        } else {
+          localStorage.setItem(key, value);
+        }
+      };
+
+      restoreOld("marvea_bouquet_v2", oldBouquet);
+      restoreOld("marvea_bouquet_archive_v1", oldArchive);
+      restoreOld("marvea_bouquet_colors_v1", oldColors);
+
+      throw error;
     }
 
     renderAll();
@@ -868,29 +921,67 @@ async function importData(event) {
 }
 
 
+      
+
+
 
 /* =================================
-   RESET APP DATA
+   MARVÉA — RESET APP DATA
 ================================= */
 
-async function resetApp() {
-  if (!confirm("Delete all MARVÉA memories?")) return;
+function resetApp() {
+  document.getElementById("resetOverlay").classList.add("open");
+}
 
-  if (!confirm("This cannot be undone. Continue?")) return;
+function closeResetModal() {
+  document.getElementById("resetOverlay").classList.remove("open");
+}
+
+
+
+
+async function confirmReset() {
+  const resetButton = document.querySelector(".reset-confirm");
+  resetButton.disabled = true;
 
   const oldData = data;
-  data = emptyData();
 
-  const success = await saveData();
+  try {
+    data = emptyData();
 
-  if (!success) {
+    const success = await saveData();
+
+    if (!success) {
+      data = oldData;
+      return;
+    }
+
+    localStorage.removeItem("marvea_bouquet_v2");
+    localStorage.removeItem("marvea_bouquet_archive_v1");
+    localStorage.removeItem("marvea_bouquet_colors_v1");
+
+    closeResetModal();
+
+    try {
+      renderAll();
+    } catch (error) {
+      console.error("Refresh error:", error);
+    }
+
+    toast("MARVÉA has been reset.");
+
+  } catch (error) {
     data = oldData;
-    return;
-  }
+    console.error("Reset error:", error);
+    toast("Reset failed. Check console.");
 
-  renderAll();
-  toast("MARVÉA has been reset.");
+  } finally {
+    resetButton.disabled = false;
+  }
 }
+
+
+
 
 
 
@@ -958,3 +1049,454 @@ function toast(message) {
   }, 2500);
 }
 
+
+
+/* =================================
+   MARVÉA — MONTHLY GROWING BOUQUET
+================================= */
+
+const BOUQUET_STORAGE_KEY = "marvea_bouquet_v2";
+
+function getMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+}
+
+function getDaysInMonth() {
+  const now = new Date();
+  return new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+}
+
+function getTodayKey() {
+  const now = new Date();
+
+  return [
+    now.getFullYear(),
+    String(now.getMonth() + 1).padStart(2, "0"),
+    String(now.getDate()).padStart(2, "0")
+  ].join("-");
+}
+
+function getBouquetData() {
+  try {
+    const saved = JSON.parse(
+      localStorage.getItem(BOUQUET_STORAGE_KEY)
+    );
+
+    if (saved && saved.month !== getMonthKey()) {
+      if (
+        Array.isArray(saved.claimedDays) &&
+        saved.claimedDays.length > 0
+      ) {
+        let archive = JSON.parse(
+          localStorage.getItem(BOUQUET_ARCHIVE_KEY) || "[]"
+        );
+
+        if (!Array.isArray(archive)) archive = [];
+
+        const alreadySaved = archive.some(
+          item => item.month === saved.month
+        );
+
+        if (!alreadySaved) {
+          archive.push({
+            month: saved.month,
+            claimedDays: saved.claimedDays
+          });
+
+          archive.sort((a, b) =>
+            b.month.localeCompare(a.month)
+          );
+
+          localStorage.setItem(
+            BOUQUET_ARCHIVE_KEY,
+            JSON.stringify(archive)
+          );
+        }
+      }
+    }
+
+    if (
+      saved &&
+      saved.month === getMonthKey() &&
+      Array.isArray(saved.claimedDays) &&
+      saved.claimedDays.every(
+        day => Number.isInteger(day) &&
+        day >= 1 && day <= getDaysInMonth()
+      )
+    ) {
+      return saved;
+    }
+
+  } catch (error) {
+    console.error("Bouquet loading failed:", error);
+  }
+
+  return {
+    month: getMonthKey(),
+    claimedDays: [],
+    lastClaimDate: ""
+  };
+}
+
+
+
+/* =================================
+   BOUQUET ILLUSTRATION — RANDOM PASTELS
+================================= */
+
+function createBouquetIllustration(claimedDays) {
+  const positions = [];
+
+  for (let i = 0; i < 31; i++) {
+    const angle = (i / 31) * Math.PI * 2;
+    const radius = 48 + (i % 4) * 12;
+
+    positions.push({
+      x: 150 + Math.cos(angle) * radius,
+      y: 135 + Math.sin(angle) * radius * 0.65
+    });
+  }
+
+  const colors = [
+    "#EAB7C2",
+    "#F4D9A6",
+    "#F5EEE3",
+    "#C9B8DC",
+    "#EBC2AD",
+    "#B9CEDB",
+    "#D8A7B1",
+    "#D9C6A5",
+    "#C5D4B8",
+    "#E6C4D8",
+    "#F1D5C8",
+    "#AFC5B5",
+    "#D7C9E8",
+    "#F3E0A8",
+    "#D9B5A0"
+  ];
+
+  const colorStorageKey = "marvea_bouquet_colors_v1";
+
+  let savedColors = {};
+
+  try {
+    savedColors = JSON.parse(
+      localStorage.getItem(colorStorageKey) || "{}"
+    );
+  } catch (error) {
+    savedColors = {};
+  }
+
+  let flowers = "";
+
+  claimedDays.forEach(day => {
+    const pos = positions[day - 1];
+    if (!pos) return;
+
+    if (!savedColors[day]) {
+      savedColors[day] =
+        colors[Math.floor(Math.random() * colors.length)];
+
+      localStorage.setItem(
+        colorStorageKey,
+        JSON.stringify(savedColors)
+      );
+    }
+
+    const color = savedColors[day];
+
+    const controlX = 150 + (pos.x - 150) * 0.45;
+    const controlY = 205;
+
+    function stemPoint(t) {
+      const x =
+        (1 - t) * (1 - t) * 150 +
+        2 * (1 - t) * t * controlX +
+        t * t * pos.x;
+
+      const y =
+        (1 - t) * (1 - t) * 255 +
+        2 * (1 - t) * t * controlY +
+        t * t * (pos.y + 8);
+
+      return { x, y };
+    }
+
+    const leaf = stemPoint(0.55);
+
+    flowers += `
+      <g>
+        <!-- Stem -->
+        <path
+          d="M150 255 Q${controlX} ${controlY} ${pos.x} ${pos.y + 8}"
+          fill="none"
+          stroke="#829B79"
+          stroke-width="2"
+          stroke-linecap="round"
+        />
+
+        <!-- Left leaf -->
+        <path
+          d="
+            M${leaf.x} ${leaf.y}
+            Q${leaf.x - 8} ${leaf.y - 7}
+             ${leaf.x - 21} ${leaf.y - 3}
+            Q${leaf.x - 14} ${leaf.y}
+             ${leaf.x} ${leaf.y}
+          "
+          fill="#9DB58D"
+          stroke="#829B79"
+          stroke-width=".8"
+        />
+
+        <!-- Right leaf -->
+        <path
+          d="
+            M${leaf.x} ${leaf.y}
+            Q${leaf.x + 9} ${leaf.y - 27}
+             ${leaf.x + 22} ${leaf.y - 25}
+            Q${leaf.x + 16} ${leaf.y - 14}
+             ${leaf.x} ${leaf.y}
+          "
+          fill="#829B79"
+          stroke="#6F8B69"
+          stroke-width=".8"
+        />
+
+        <!-- Flower -->
+        <g transform="translate(${pos.x}, ${pos.y})">
+          ${[0, 72, 144, 216, 288].map(a => `
+            <ellipse
+              cx="0"
+              cy="-10"
+              rx="7"
+              ry="12"
+              fill="${color}"
+              transform="rotate(${a})"
+            />
+          `).join("")}
+
+          <circle cx="0" cy="0" r="4" fill="#D5A85F"/>
+        </g>
+      </g>
+    `;
+  });
+
+  return `
+    <svg viewBox="0 0 300 340"
+         xmlns="http://www.w3.org/2000/svg">
+
+      ${flowers}
+
+      <!-- Vase -->
+      <path
+        d="M105 250 L195 250 L183 320
+           Q150 335 117 320 Z"
+        fill="#C9A96E"
+        opacity="0.9"
+      />
+
+      <path
+        d="M105 250 Q150 260 195 250"
+        fill="none"
+        stroke="#F7E8C8"
+        stroke-width="3"
+      />
+
+      <path
+        d="M120 270 Q150 280 180 270"
+        fill="none"
+        stroke="#F7E8C8"
+        stroke-width="1.5"
+        opacity="0.6"
+      />
+    </svg>
+  `;
+}
+
+
+
+/* =================================
+   RENDER BOUQUET
+================================= */
+
+function renderBouquet() {
+  const bouquet = getBouquetData();
+  const count = bouquet.claimedDays.length;
+  const total = getDaysInMonth();
+
+  const preview = document.getElementById("bouquetPreview");
+  const progress = document.getElementById("bouquetProgress");
+  const button = document.getElementById("claimFlowerBtn");
+
+  if (!preview || !progress || !button) return;
+
+  preview.innerHTML = createBouquetIllustration(
+    bouquet.claimedDays
+  );
+
+  progress.textContent = count === total
+    ? "Your bouquet is complete."
+    : `${count} of ${total} flowers collected`;
+
+  const claimedToday =
+    bouquet.claimedDays.includes(new Date().getDate());
+
+  if (count === total) {
+    button.textContent = "BOUQUET COMPLETE";
+    button.disabled = true;
+  } else if (claimedToday) {
+    button.textContent = "COME BACK TOMORROW";
+    button.disabled = true;
+  } else {
+    button.textContent = "CLAIM TODAY'S FLOWER";
+    button.disabled = false;
+  }
+}
+
+
+/* =================================
+   MARVÉA — MY BOUQUETS SHELF
+================================= */
+
+function renderBouquetArchive() {
+  const container = document.getElementById("bouquetArchive");
+  if (!container) return;
+
+  let archive = [];
+
+  try {
+    archive = JSON.parse(
+      localStorage.getItem(BOUQUET_ARCHIVE_KEY) || "[]"
+    );
+
+    if (!Array.isArray(archive)) archive = [];
+  } catch (error) {
+    console.error("Archive loading failed:", error);
+  }
+
+  if (archive.length === 0) {
+    container.innerHTML = `
+      <div class="empty-shelf">
+        <div class="shelf-empty-message">
+          <span>✿</span>
+          <p>Your shelf is waiting for blooms.</p>
+        </div>
+        <div class="shelf-board"></div>
+        <div class="shelf-shadow"></div>
+      </div>
+    `;
+    return;
+  }
+
+  container.innerHTML = `
+    <div class="bouquet-shelf">
+      ${archive.map(item => {
+        const [year, month] = item.month.split("-");
+
+        const monthName = new Date(
+          Number(year),
+          Number(month) - 1
+        ).toLocaleDateString("en-US", {
+          month: "long",
+          year: "numeric"
+        });
+
+        return `
+          <div class="shelf-bouquet">
+            <div class="shelf-bouquet-art">
+              ${createBouquetIllustration(item.claimedDays)}
+            </div>
+            <p class="shelf-month">${monthName}</p>
+            <p class="shelf-count">
+              ${item.claimedDays.length} blooms
+            </p>
+          </div>
+        `;
+      }).join("")}
+      <div class="shelf-board"></div>
+      <div class="shelf-shadow"></div>
+    </div>
+  `;
+}
+
+
+
+
+/* =================================
+   CLAIM DAILY FLOWER
+================================= */
+
+function claimDailyFlower() {
+  const bouquet = getBouquetData();
+  const today = new Date();
+  const todayKey = getTodayKey();
+  const dayOfMonth = today.getDate();
+
+  if (bouquet.claimedDays.includes(dayOfMonth)) {
+    toast("You already claimed today's flower.");
+    return;
+  }
+
+  bouquet.claimedDays.push(dayOfMonth);
+  bouquet.claimedDays.sort((a, b) => a - b);
+  bouquet.lastClaimDate = todayKey;
+
+  try {
+    localStorage.setItem(
+      BOUQUET_STORAGE_KEY,
+      JSON.stringify(bouquet)
+    );
+
+    renderBouquet();
+    showPetalAnimation();
+
+    toast(
+      bouquet.claimedDays.length === getDaysInMonth()
+        ? "Your monthly bouquet is complete!"
+        : "A new flower has joined your bouquet."
+    );
+
+  } catch (error) {
+    console.error("Bouquet save failed:", error);
+    toast("Unable to save your flower.");
+  }
+}
+
+
+/* =================================
+   FALLING PETALS ANIMATION
+================================= */
+
+function showPetalAnimation() {
+  const container = document.createElement("div");
+  container.className = "petal-animation";
+
+  const colors = [
+    "#e8b8c5",
+    "#f3d5d9",
+    "#d9c4a5",
+    "#fff0e8",
+    "#c9a96e"
+  ];
+
+  for (let i = 0; i < 22; i++) {
+    const petal = document.createElement("span");
+
+    petal.className = "falling-petal";
+    petal.style.left = Math.random() * 100 + "%";
+    petal.style.background =
+      colors[Math.floor(Math.random() * colors.length)];
+    petal.style.animationDelay = Math.random() * 1.5 + "s";
+    petal.style.animationDuration = 2.5 + Math.random() * 1.5 + "s";
+
+    container.appendChild(petal);
+  }
+
+  document.body.appendChild(container);
+
+  setTimeout(() => {
+    container.remove();
+  }, 5000);
+}

@@ -43,13 +43,18 @@ button {
   background: var(--cream);
 }
 
+
+
 /* HEADER */
 
 .header {
-  padding: 25px 24px 20px;
+  padding: 12px 24px 16px;
   display: flex;
   justify-content: space-between;
   align-items: center;
+  min-height: 65px;
+  border-bottom: 1px solid var(--border);
+  background: var(--cream);
 }
 
 .logo {
@@ -78,6 +83,7 @@ button {
   color: var(--gold);
   font-size: 21px;
 }
+
 
 /* PAGE */
 
@@ -1034,4 +1040,441 @@ main {
   line-height: 1.8;
   color: var(--muted);
   margin-top: 8px;
+}
+
+
+/* =================================
+   MARVÉA — DAILY BOUQUET
+================================= */
+
+.bouquet-card {
+  background: var(--navy);
+  color: var(--cream);
+  padding: 28px 22px;
+  margin: 28px 0;
+  text-align: center;
+  border: 1px solid rgba(201, 169, 110, 0.35);
+}
+
+.bouquet-card .eyebrow {
+  color: var(--gold);
+  letter-spacing: 2px;
+  font-size: 9px;
+}
+
+.bouquet-card h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 23px;
+  font-weight: 400;
+  margin: 12px 0;
+}
+
+.bouquet-preview {
+  min-height: 100px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 30px;
+  line-height: 1.6;
+  padding: 18px 0;
+}
+
+#bouquetProgress {
+  color: var(--gold);
+  font-size: 11px;
+  letter-spacing: 1px;
+  margin-bottom: 18px;
+}
+
+#claimFlowerBtn {
+  background: var(--gold);
+  color: var(--navy);
+  border: none;
+  padding: 13px 20px;
+  font-size: 10px;
+  letter-spacing: 1.5px;
+  cursor: pointer;
+}
+
+#claimFlowerBtn:disabled {
+  opacity: 0.55;
+  cursor: default;
+}
+
+
+.bouquet-preview {
+  min-height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 0;
+}
+
+.bouquet-preview svg {
+  display: block;
+  width: 100%;
+  max-width: 300px;
+  height: auto;
+  overflow: visible;
+}
+
+.archive-card {
+  margin: 20px 0;
+}
+
+.archive-card .bouquet-preview {
+  min-height: 220px;
+}
+
+.archive-card #archiveProgress {
+  color: var(--gold);
+  font-size: 11px;
+  text-align: center;
+}
+
+
+/* HEADER SPACING FIX */
+
+.header {
+  padding: 8px 24px;
+  min-height: 0;
+  box-sizing: border-box;
+}
+
+.header .logo {
+  line-height: 1.1;
+}
+
+.header .tagline {
+  margin-top: 3px;
+}
+
+.profile-btn {
+  flex-shrink: 0;
+}
+
+
+/* ALL TABS SPACING */
+
+main .page {
+  padding-top: 22px;
+}
+
+/* MY BOUQUETS EMPTY STATE */
+
+#bouquetArchive .empty-message {
+  font-family: inherit;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--muted);
+  line-height: 1.6;
+  margin-top: 10px;
+}
+
+
+
+/* BEA — RECTANGULAR PORTRAIT */
+
+.profile-art {
+  position: relative;
+  width: 100%;
+  max-width: 320px;
+  margin: 30px auto;
+  padding-top: 0;
+  padding-bottom: 35px;
+}
+
+.profile-photo-frame {
+  position: relative;
+  height: 170px;
+  margin-top: 100px;
+  overflow: visible;
+  background: #e9e5dc;
+  border: 1px solid var(--border);
+}
+
+.profile-character {
+  position: absolute;
+  width: 100%;
+  height: 270px;
+  object-fit: contain;
+  object-position: center bottom;
+  bottom: 0;
+  left: 0;
+  z-index: 2;
+}
+
+.photo-bottom-line {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--gold);
+  z-index: 3;
+
+}
+
+.profile-photo-frame {
+  position: relative;
+  height: 140px;
+  overflow: visible;
+  background: #e9e5dc;
+  border: 1px solid var(--border);
+}
+
+
+.profile-photo-frame {
+  position: relative;
+  isolation: isolate;
+  overflow: visible;
+  background: transparent;
+  border: none;
+}
+
+.profile-photo-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    rgba(233, 229, 220, 0.35) 25%,
+    #e9e5dc 65%
+  );
+  border: none;
+}
+
+
+/* =================================
+   MARVÉA — BOUQUET DISPLAY SHELF
+================================= */
+
+.bouquet-shelf {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 28px 14px;
+  padding: 24px 12px 0;
+  position: relative;
+}
+
+.shelf-bouquet {
+  min-width: 0;
+  text-align: center;
+  position: relative;
+  z-index: 1;
+}
+
+.shelf-bouquet-art {
+  height: 190px;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.shelf-bouquet-art svg {
+  width: 100%;
+  max-width: 150px;
+  height: 180px;
+  object-fit: contain;
+}
+
+.shelf-month {
+  color: var(--navy);
+  font-family: 'Playfair Display', serif;
+  font-size: 14px;
+  margin: 10px 0 3px;
+}
+
+.shelf-count {
+  color: var(--muted);
+  font-size: 9px;
+  letter-spacing: 1px;
+  margin: 0 0 12px;
+}
+
+.shelf-board {
+  grid-column: 1 / -1;
+  height: 13px;
+  background: linear-gradient(
+    to bottom,
+    #c9a77d,
+    #a98259
+  );
+  border-top: 2px solid #dfc29a;
+  border-bottom: 3px solid #896541;
+  border-radius: 2px;
+  box-shadow: 0 7px 10px rgba(16, 27, 43, 0.12);
+  margin-top: -20px;
+  position: relative;
+  z-index: 2;
+}
+
+.shelf-shadow {
+  grid-column: 1 / -1;
+  height: 15px;
+  background: radial-gradient(
+    ellipse,
+    rgba(16, 27, 43, 0.10),
+    transparent 70%
+  );
+  margin-top: -10px;
+}
+
+.empty-shelf {
+  padding: 45px 15px 0;
+  text-align: center;
+}
+
+.shelf-empty-message {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: .5px;
+  padding-bottom: 25px;
+}
+
+.shelf-empty-message span {
+  display: block;
+  color: var(--gold);
+  font-size: 30px;
+  margin-bottom: 10px;
+}
+
+.empty-shelf .shelf-board {
+  margin-top: 0;
+}
+
+/* =================================
+   MARVÉA — FALLING PETALS
+================================= */
+
+.petal-animation {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  overflow: hidden;
+  z-index: 9999;
+}
+
+.falling-petal {
+  position: absolute;
+  top: -25px;
+  width: 11px;
+  height: 17px;
+  border-radius: 80% 10% 80% 10%;
+  opacity: 0;
+  animation: petalFall linear forwards;
+}
+
+@keyframes petalFall {
+  0% {
+    transform: translateY(-20px) rotate(0deg);
+    opacity: 0;
+  }
+
+  10% {
+    opacity: 0.9;
+  }
+
+  50% {
+    transform: translateY(50vh) translateX(25px) rotate(180deg);
+  }
+
+  100% {
+    transform: translateY(110vh) translateX(-30px) rotate(360deg);
+    opacity: 0;
+  }
+}
+
+
+/* =================================
+   MARVÉA — RESET CONFIRMATION
+================================= */
+
+.reset-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(10, 18, 30, 0.72);
+  display: none;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  z-index: 10000;
+}
+
+.reset-overlay.open {
+  display: flex;
+}
+
+.reset-modal {
+  width: 100%;
+  max-width: 330px;
+  background: var(--cream);
+  padding: 35px 24px 28px;
+  text-align: center;
+  border: 1px solid var(--gold);
+  box-shadow: 0 15px 45px rgba(0,0,0,.25);
+  animation: resetAppear .25s ease;
+}
+
+.reset-flower {
+  display: block;
+  color: var(--gold);
+  font-size: 30px;
+  margin-bottom: 12px;
+}
+
+.reset-modal h2 {
+  font-family: 'Playfair Display', serif;
+  font-size: 27px;
+  font-weight: 400;
+  color: var(--navy);
+  margin: 10px 0;
+}
+
+.reset-message {
+  color: var(--muted);
+  font-size: 11px;
+  line-height: 1.8;
+  margin: 12px 0 25px;
+}
+
+.reset-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.reset-actions button {
+  width: 100%;
+  padding: 13px;
+  font-size: 9px;
+  letter-spacing: 1.3px;
+  cursor: pointer;
+}
+
+.reset-cancel {
+  background: transparent;
+  border: 1px solid var(--border);
+  color: var(--navy);
+}
+
+.reset-confirm {
+  background: var(--navy);
+  border: 1px solid var(--gold);
+  color: var(--cream);
+}
+
+@keyframes resetAppear {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }

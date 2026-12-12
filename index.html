@@ -130,6 +130,25 @@
         A place for moments, thoughts, and everything worth keeping.
       </p>
 
+      
+<!-- DAILY BOUQUET -->
+<div class="bouquet-card">
+  <p class="eyebrow">DAILY FLOWER</p>
+
+  <h2>Your growing bouquet</h2>
+
+  <div id="bouquetPreview" class="bouquet-preview">
+    🌷
+  </div>
+
+  <p id="bouquetProgress">Day 1 of 30</p>
+
+  <button id="claimFlowerBtn" onclick="claimDailyFlower()">
+    CLAIM TODAY'S FLOWER
+  </button>
+</div>
+
+
       <div class="hero">
         <p class="eyebrow">A LITTLE REMINDER</p>
 
@@ -246,24 +265,39 @@
 
     </section>
 
+    
+<!-- MY BOUQUETS -->
+<section id="bouquets" class="page">
+
+  <p class="eyebrow">A COLLECTION OF BLOOMS</p>
+
+  <h1>My Bouquets</h1>
+
+  <p class="subtitle">
+    Every month, a bouquet to remember.
+  </p>
+
+  <div id="bouquetArchive" class="bouquet-archive">
+    <p class="empty-message">Your bouquets will appear here.</p>
+  </div>
+
+</section>
+
 
     <!-- PROFILE / SETTINGS -->
     <section id="profile" class="page">
 
       <p class="eyebrow">YOUR PRIVATE SPACE</p>
 
-      <h1>Settings</h1>
+      <h1> </h1>
 
-      <div class="profile-box">
-
-        <div class="profile-symbol">✧</div>
-
-        <h2>MARVÉA</h2>
-
-        <p>A world made quietly for you.</p>
-
-      </div>
-
+      
+<div class="profile-art">
+  <div class="profile-photo-frame">
+    <img src="bea.png" alt="Bea" class="profile-character">
+  </div>
+</div>
+      
       <button class="setting-btn" onclick="exportData()">
         Export memories ↗
       </button>
@@ -286,6 +320,32 @@
       <button class="setting-btn danger" onclick="resetApp()">
         Reset app data
       </button>
+
+      
+<!-- RESET CONFIRMATION -->
+<div id="resetOverlay" class="reset-overlay">
+  <div class="reset-modal">
+    <span class="reset-flower">✿</span>
+
+    <p class="eyebrow">MARVÉA</p>
+    <h2>Begin again?</h2>
+
+    <p class="reset-message">
+      All memories and collected bouquets will be permanently erased.
+    </p>
+
+    <div class="reset-actions">
+      <button onclick="closeResetModal()" class="reset-cancel">
+        KEEP MEMORIES
+      </button>
+
+      <button onclick="confirmReset()" class="reset-confirm">
+        RESET EVERYTHING
+      </button>
+    </div>
+  </div>
+</div>
+
 
     </section>
 
@@ -334,6 +394,16 @@
     >
       <span>▦</span>DATES
     </button>
+
+    
+<button
+  class="nav-btn"
+  data-page="bouquets"
+  onclick="showPage('bouquets')"
+>
+  <span>❀</span>BOUQUETS
+</button>
+
 
   </nav>
 
